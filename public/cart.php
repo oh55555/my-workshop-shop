@@ -42,7 +42,7 @@ pageStart('カート');
 <?php if (!$rows): ?><p>カートは空です。</p>
 <a href="/">商品を探す</a>
 <?php else: $subtotal = 0; foreach ($rows as $row):
-    $unit = intdiv((int)$row['base_price'] * ($row['tax_class'] === '食品' ? 108 : 110), 100);
+    $unit = $row['unit'];
     $subtotal += $unit * $row['quantity']; ?>
 <article class="cartrow">
     <div class="photo thumb <?= h($row['photo']) ?>"></div>
@@ -59,7 +59,7 @@ pageStart('カート');
         <button name="action" value="remove" class="link" formnovalidate>削除</button>
     </form>
 </article>
-<?php endforeach; $shipping = shippingFee($subtotal);
+<?php endforeach; $shipping = shippingFee($subtotal); $coolFee = coolDeliveryFee($rows);
     // 送料無料の基準額（src/pricing.php の shippingFee() と同じ値にすること）
     $freeShippingThreshold = 5000; ?>
 <section class="summary">
@@ -68,7 +68,10 @@ pageStart('カート');
     <?php if ($shipping > 0 && $subtotal < $freeShippingThreshold): ?>
     <p>あと<b><?= number_format($freeShippingThreshold - $subtotal) ?>円</b>で送料無料</p>
     <?php endif; ?>
-    <p>お支払い合計 <strong><?= yen($subtotal + $shipping) ?></strong></p>
+    <?php if ($coolFee > 0): ?>
+    <p>クール便（冷蔵商品を含むため） <b><?= yen($coolFee) ?></b></p>
+    <?php endif; ?>
+    <p>お支払い合計 <strong><?= yen($subtotal + $shipping + $coolFee) ?></strong></p>
     <p>お歳暮用ののし付きギフト包装（1注文につき<?= yen(giftWrapFee(true)) ?>）は注文手続きで選べます。</p>
     <p>クーポン（<?= h(COUPON_SANUKI10) ?>、2027年3月31日まで）は注文手続きで入力できます。お酒は値引きの対象外です。</p>
     <a class="button" href="/checkout.php">注文手続きへ</a>

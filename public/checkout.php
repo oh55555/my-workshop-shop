@@ -37,6 +37,7 @@ try {
 }
 $shipping = shippingFee($subtotal - $discount);
 $wrapFee = giftWrapFee(true);
+$coolFee = coolDeliveryFee($rows);
 $tomorrow = (new DateTimeImmutable('tomorrow'))->format('Y-m-d');
 // 「クーポンを適用」は金額を表示し直すだけで、注文は確定しない。
 if ($post && $error === '' && input($_POST, 'action') !== 'coupon') {
@@ -99,11 +100,14 @@ pageStart('注文手続き');
     <section class="summary">
         <h2>注文内容</h2><?php foreach ($rows as $row): ?><p><?= h($row['name']) ?> × <?= $row['quantity'] ?>
             <b><?= yen($row['unit'] * $row['quantity']) ?></b></p>
-        <?php endforeach; $payable = $subtotal - $discount + $shipping; ?>
+        <?php endforeach; $payable = $subtotal - $discount + $shipping + $coolFee; ?>
         <?php if ($discount > 0): ?>
         <p>クーポン値引き（<?= h(COUPON_SANUKI10) ?>） <b>−<?= yen($discount) ?></b></p>
         <?php endif; ?>
         <p>送料 <b><?= yen($shipping) ?></b></p>
+        <?php if ($coolFee > 0): ?>
+        <p>クール便（冷蔵商品を含むため） <b><?= yen($coolFee) ?></b></p>
+        <?php endif; ?>
         <?php if ($giftWrap): ?>
         <p>ギフト包装（のし付き） <b><?= yen($wrapFee) ?></b></p>
         <p>お支払い合計 <strong><?= yen($payable + $wrapFee) ?></strong></p>
