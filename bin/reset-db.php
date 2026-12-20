@@ -14,6 +14,18 @@ if (
 ) {
     $pdo->exec('ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
 }
+// 商品登録マニュアルでは、分類が地酒の商品は税区分「お酒」。既存の商品の登録誤りを直す。
+// 過去の注文は注文時の単価を保存しているので変えない。
+if (
+    query(
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'products'",
+    )->fetchColumn()
+) {
+    $fixed = query("UPDATE products SET tax_class = 'お酒' WHERE category = '地酒' AND tax_class <> 'お酒'")->rowCount();
+    if ($fixed > 0) {
+        echo "地酒の商品{$fixed}点の税区分を「お酒」に直しました。\n";
+    }
+}
 if (
     in_array('--if-empty', $argv, true) &&
     query(
