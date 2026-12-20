@@ -3,7 +3,8 @@ declare(strict_types=1);
 
 function orderConfirmation(int $viewerId, array $order): ?array
 {
-    if ($viewerId < 1) {
+    // 注文の持ち主以外には明細を返さない。
+    if ($viewerId < 1 || (int) ($order['member_id'] ?? 0) !== $viewerId) {
         return null;
     }
 
