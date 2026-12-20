@@ -13,6 +13,7 @@ if (
     )->fetchColumn()
 ) {
     $pdo->exec('ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
+    $pdo->exec('ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount INT UNSIGNED NOT NULL DEFAULT 0 AFTER gift_fee');
 }
 // 商品登録マニュアルでは、分類が地酒の商品は税区分「お酒」。既存の商品の登録誤りを直す。
 // 過去の注文は注文時の単価を保存しているので変えない。
