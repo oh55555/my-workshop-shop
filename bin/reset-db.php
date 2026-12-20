@@ -6,6 +6,14 @@ require __DIR__ . '/../src/payment.php';
 require __DIR__ . '/../database/review-orders.php';
 date_default_timezone_set('Asia/Tokyo');
 $pdo = db();
+// 既存のデータベースには、注文データを残したまま不足している列を追加する。
+if (
+    query(
+        "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'orders'",
+    )->fetchColumn()
+) {
+    $pdo->exec('ALTER TABLE orders ADD COLUMN IF NOT EXISTS gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
+}
 if (
     in_array('--if-empty', $argv, true) &&
     query(

@@ -67,6 +67,7 @@ pageStart('カート');
     <p>あと<b><?= number_format($freeShippingThreshold - $subtotal) ?>円</b>で送料無料</p>
     <?php endif; ?>
     <p>お支払い合計 <strong><?= yen($subtotal + $shipping) ?></strong></p>
+    <p>お歳暮用ののし付きギフト包装（1注文につき<?= yen(giftWrapFee(true)) ?>）は注文手続きで選べます。</p>
     <a class="button" href="/checkout.php">注文手続きへ</a>
 </section>
 <?php endif; pageEnd(); ?>
