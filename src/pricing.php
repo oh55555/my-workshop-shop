@@ -16,3 +16,34 @@ function giftWrapFee(bool $wrap): int
 {
     return $wrap ? intdiv(300 * 110, 100) : 0;
 }
+
+// 年末クーポン：1注文に1枚。お酒を除いた商品の税込合計の10%（1円未満切り捨て）。2027年3月31日（日本時間）まで。
+const COUPON_SANUKI10 = 'SANUKI10';
+const COUPON_SANUKI10_LAST_DAY = '2027-03-31';
+
+function normalizeCouponCode(string $input): string
+{
+    return strtoupper(trim($input));
+}
+
+// $rows は cartRows() の形（unit, quantity, tax_class）。コードが空なら値引きなし。
+function couponDiscount(array $rows, string $code, ?DateTimeImmutable $now = null): int
+{
+    if ($code === '') {
+        return 0;
+    }
+    if ($code !== COUPON_SANUKI10) {
+        throw new DomainException('クーポンコードが正しくありません。');
+    }
+    $today = ($now ?? new DateTimeImmutable('now'))->setTimezone(new DateTimeZone('Asia/Tokyo'))->format('Y-m-d');
+    if ($today > COUPON_SANUKI10_LAST_DAY) {
+        throw new DomainException('クーポン' . COUPON_SANUKI10 . 'の有効期限（2027年3月31日）が過ぎています。');
+    }
+    $eligible = 0;
+    foreach ($rows as $row) {
+        if ($row['tax_class'] !== 'お酒') {
+            $eligible += $row['unit'] * $row['quantity'];
+        }
+    }
+    return intdiv($eligible * 10, 100);
+}

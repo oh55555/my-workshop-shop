@@ -70,6 +70,7 @@ pageStart('カート');
     <?php endif; ?>
     <p>お支払い合計 <strong><?= yen($subtotal + $shipping) ?></strong></p>
     <p>お歳暮用ののし付きギフト包装（1注文につき<?= yen(giftWrapFee(true)) ?>）は注文手続きで選べます。</p>
+    <p>クーポン（<?= h(COUPON_SANUKI10) ?>、2027年3月31日まで）は注文手続きで入力できます。お酒は値引きの対象外です。</p>
     <a class="button" href="/checkout.php">注文手続きへ</a>
 </section>
 <?php endif; pageEnd(); ?>
